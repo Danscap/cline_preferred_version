@@ -122,11 +122,17 @@ export class ClineHandler implements ApiHandler {
 
 				// Reasoning tokens are returned separately from the content
 				// Skip reasoning content for Grok 4 models since it only displays "thinking" without providing useful information
-				if ("reasoning" in delta && delta.reasoning && !shouldSkipReasoningForModel(this.options.openRouterModelId)) {
+				if (
+					delta &&
+					typeof delta === "object" &&
+					"reasoning" in delta &&
+					(delta as any).reasoning &&
+					!shouldSkipReasoningForModel(this.options.openRouterModelId)
+				) {
+					const reasoning = (delta as any).reasoning
 					yield {
 						type: "reasoning",
-						// @ts-ignore-next-line
-						reasoning: delta.reasoning,
+						reasoning,
 					}
 				}
 
